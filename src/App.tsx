@@ -1,37 +1,69 @@
-import { Routes, Route } from 'react-router-dom';
-import { useState } from 'react';
-import Header from './components/Header';
-import Footer from './components/Footer';
-import ScrollToTop from './components/ScrollToTop';
-import Home from './pages/Home';
-import Join from './pages/Join';
-import Rules from './pages/Rules';
-import FAQ from './pages/FAQ';
-import NotFound from './pages/NotFound';
-import LoadingScreen from './components/LoadingScreen';
+import { useCallback, useState } from 'react';
+import { BackgroundWord, Logo, Tonbo } from './components/Chrome';
+import DotNav from './components/DotNav';
+import Intro from './components/Intro';
+import Stage from './components/Stage';
+import { useStageScale } from './hooks/useStageScale';
+import { useSlideNav } from './hooks/useSlideNav';
+import About from './slides/About';
+import Entry from './slides/Entry';
+import Prize from './slides/Prize';
+import Schedule from './slides/Schedule';
 
-function App() {
-  const [isLoading, setIsLoading] = useState(true);
+const SLIDES = [
+  { id: 'about', label: 'SDCとは？', bg: 'whatis', Body: About },
+  { id: 'prize', label: '賞金・表彰', bg: 'prize', Body: Prize },
+  { id: 'schedule', label: 'スケジュール', bg: 'schedule', Body: Schedule },
+  { id: 'entry', label: '参加方法', bg: 'entry', Body: Entry },
+] as const;
+const IDS = SLIDES.map((s) => s.id);
+
+export default function App() {
+  // オープニング: 'playing' → ページを出す 'revealed' → 消える 'done'。動きを減らす設定なら飛ばす
+  const [intro, setIntro] = useState<'playing' | 'revealed' | 'done'>(() =>
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'done' : 'playing',
+  );
+  const onReveal = useCallback(() => setIntro('revealed'), []);
+  const onIntroDone = useCallback(() => setIntro('done'), []);
+  const ready = intro !== 'playing';
+
+  const { index, goTo } = useSlideNav(IDS, ready);
+  const scale = useStageScale();
 
   return (
-    <div className="min-h-screen flex flex-col font-sans bg-neutral-bg text-neutral-text-primary">
-      {isLoading && <LoadingScreen onComplete={() => setIsLoading(false)} />}
-      <div className={`transition-opacity duration-500 flex flex-col min-h-screen ${isLoading ? 'opacity-0' : 'opacity-100'}`}>
-        <ScrollToTop />
-        <Header />
-        <main className="flex-grow pt-16">
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/join" element={<Join />} />
-            <Route path="/rules" element={<Rules />} />
-            <Route path="/faq" element={<FAQ />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </main>
-        <Footer />
+    <div className="paper-noise h-full">
+      <h1 className="sr-only">SDC#2 — Server Develop Camp in Player Realms</h1>
+      {/* ページは縦に並び、表示中のページが画面に来るよう列ごと動かす。
+          スクロールはホイール等を useSlideNav が受けて 1 ページ単位にしている */}
+      <div className="deck" data-intro={intro !== 'done'}>
+        <div className="deck-track" style={{ transform: `translateY(${-index * 100}%)` }}>
+          {SLIDES.map(({ id, label, bg, Body }, i) => {
+            const active = ready && i === index;
+            return (
+              <section
+                key={id}
+                id={id}
+                aria-label={label}
+                aria-hidden={!active}
+                inert={!active}
+                data-active={active}
+                className="page"
+              >
+                <Stage scale={scale}>
+                  <BackgroundWord name={bg} />
+                  <Body />
+                  <Logo />
+                  <Tonbo />
+                </Stage>
+              </section>
+            );
+          })}
+        </div>
       </div>
+      <div className={`transition-opacity duration-700 ${ready ? '' : 'pointer-events-none opacity-0'}`}>
+        <DotNav items={SLIDES} index={index} onSelect={goTo} />
+      </div>
+      {intro !== 'done' && <Intro scale={scale} onReveal={onReveal} onDone={onIntroDone} />}
     </div>
   );
 }
-
-export default App;

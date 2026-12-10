@@ -1,37 +1,31 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: [
-    "./index.html",
-    "./src/**/*.{js,ts,jsx,tsx}",
-  ],
+  content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
       colors: {
-        primary: {
-          DEFAULT: '#22C55E',
-          dark: '#16A34A',
+        // SDC#2 キービジュアルのパレット（明るい順）
+        sdc: {
+          1: '#99EBFF',
+          2: '#4DDBFF',
+          3: '#00CCFF',
+          4: '#008FB3',
+          5: '#005266',
+          6: '#00141A',
+          pink: '#FF99EB',
+          paper: '#F0EFED',
+          gold: '#F5A623',
         },
-        danger: '#EF4444',
-        warning: '#F59E0B',
-        success: '#10B981',
-        neutral: {
-          text: {
-            primary: '#1E293B',
-            secondary: '#64748B',
-            disabled: '#94A3B8',
-          },
-          border: '#E2E8F0',
-          bg: '#F8FAFC',
-          surface: '#FFFFFF',
-        }
       },
       fontFamily: {
-        sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
-        display: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
-        title: ['"Consolas"', '"Noto Sans Mono"', 'monospace'],
-        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', '"Liberation Mono"', '"Courier New"', 'monospace']
-      }
+        // 見出し: 源暎ぬるゴシック EB のサブセット（src/index.css の @font-face）
+        title: ['"SDC Title"', 'sans-serif'],
+        // 本文: Rounded M+ 2m のサブセット
+        body: ['"SDC Body"', 'sans-serif'],
+        mono: ['"Roboto Mono"', 'ui-monospace', 'monospace'],
+        label: ['"IBM Plex Mono"', '"SDC Body"', 'monospace'],
+      },
     },
   },
   plugins: [],
-}
+};

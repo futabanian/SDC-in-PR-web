@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# 素材の元データ（大きいので git 管理外。npm run build:backgrounds / build:fonts の入力）
+assets-src/
