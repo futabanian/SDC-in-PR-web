@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { BackgroundWord, Logo, Tonbo } from './components/Chrome';
 import DotNav from './components/DotNav';
 import Intro from './components/Intro';
@@ -17,6 +17,7 @@ const SLIDES = [
   { id: 'entry', label: '参加方法', bg: 'entry', Body: Entry },
 ] as const;
 const IDS = SLIDES.map((s) => s.id);
+const SITE_TITLE = 'SDC#2 — Server Develop Camp in Player Realms';
 
 export default function App() {
   // オープニング: 'playing' → ページを出す 'revealed' → 消える 'done'。動きを減らす設定なら飛ばす
@@ -29,6 +30,11 @@ export default function App() {
 
   const { index, goTo } = useSlideNav(IDS, ready);
   const scale = useStageScale();
+
+  // タブのタイトルを表示中のページに合わせる（1 ページ目はサイト名だけ）
+  useEffect(() => {
+    document.title = index === 0 ? SITE_TITLE : `${SLIDES[index].label} | SDC#2`;
+  }, [index]);
 
   return (
     <div className="paper-noise h-full">
