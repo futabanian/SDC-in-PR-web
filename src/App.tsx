@@ -17,7 +17,7 @@ const SLIDES = [
   { id: 'entry', label: '参加方法', bg: 'entry', Body: Entry },
 ] as const;
 const IDS = SLIDES.map((s) => s.id);
-const SITE_TITLE = 'SDC#2 — Server Develop Camp in Player Realms';
+const SITE_TITLE = 'SDC#2';
 
 export default function App() {
   // オープニング: 'playing' → ページを出す 'revealed' → 消える 'done'。動きを減らす設定なら飛ばす
