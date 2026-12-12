@@ -43,7 +43,7 @@ export const scheduleDays = Array.from({ length: 19 }, (_, i) => {
 export const schedule = {
   lead: '開発期間は一週間を予定しています。',
   bars: [
-    { kind: 'entry', label: 'エントリー受付', period: '12/12 12:00 ~ 12/23 23:59', from: 1, to: 12 },
+    { kind: 'entry', label: 'エントリー受付', period: '12/12 15:00 ~ 12/23 23:59', from: 1, to: 12 },
     { kind: 'dev', label: '開発期間', period: '12/20 13:00 ~ 12/27 12:59', from: 9, to: 16 },
   ],
   marks: [
@@ -61,5 +61,5 @@ export const entry = {
     { num: '04', title: '手続き', text: '運営からの案内に\n沿って手続き' },
     { num: '', title: '完了', text: 'エントリー完了！\n開発開始をお楽しみに', goal: true },
   ],
-  period: { label: 'エントリー受付', value: '12/12 12:00 ~ 12/23 23:59' },
+  period: { label: 'エントリー受付', value: '12/12 15:00 ~ 12/23 23:59' },
 } as const;
