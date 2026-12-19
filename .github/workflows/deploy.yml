@@ -3,6 +3,7 @@ name: Deploy static content to Pages
 on:
   push:
     branches: ["master", "main"]
+  # スプレッドシートの「SDC → サイトに反映」から呼ばれる
   workflow_dispatch:
 
 permissions:
@@ -30,6 +31,14 @@ jobs:
           cache: "npm"
       - name: Install dependencies
         run: npm ci
+      - name: Build team list
+        # GAS の Web アプリから受付済みチームを読み、スキンの顔画像を作る
+        run: npm run build:teams
+        env:
+          TEAMS_URL: ${{ vars.TEAMS_URL }}
+      - name: Build fonts
+        # チーム名の文字をフォントに足す
+        run: npm run build:fonts
       - name: Build
         run: npm run build && cp dist/index.html dist/404.html
       - name: Setup Pages

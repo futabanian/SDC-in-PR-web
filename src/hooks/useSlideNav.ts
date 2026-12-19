@@ -4,13 +4,16 @@ const TRANSITION_LOCK_MS = 850; // 切り替えアニメーション中は次の
 const GESTURE_IDLE_MS = 180; // ホイールが止まってから次のジェスチャーとみなすまで
 const SWIPE_MIN_PX = 50;
 
+const pageOfHash = () => window.location.hash.slice(1).split('-')[0];
+
 /**
  * ホイール・スワイプ・キーボードで 1 枚ずつ切り替えるスライド送り。
  * 表示中のスライドは URL の #ハッシュ と同期する。
  */
 export function useSlideNav(ids: readonly string[], enabled = true) {
+  // #teams-kouki789 のように「ページ ID-ページ内の場所」も受け付ける（- より前がページ）
   const fromHash = useCallback(() => {
-    const i = ids.indexOf(window.location.hash.slice(1));
+    const i = ids.indexOf(pageOfHash());
     return i >= 0 ? i : 0;
   }, [ids]);
 
@@ -37,10 +40,9 @@ export function useSlideNav(ids: readonly string[], enabled = true) {
   );
   const step = useCallback((d: number) => goTo(indexRef.current + d), [goTo]);
 
-  // URL を表示中のスライドに合わせる
+  // URL を表示中のスライドに合わせる（同じページ内の場所が付いていれば残す）
   useEffect(() => {
-    const hash = `#${ids[index]}`;
-    if (window.location.hash !== hash) history.replaceState(null, '', hash);
+    if (pageOfHash() !== ids[index]) history.replaceState(null, '', `#${ids[index]}`);
   }, [ids, index]);
 
   // 戻る/進む・リンクでハッシュが変わったとき

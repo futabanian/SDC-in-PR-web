@@ -6,6 +6,7 @@
 // 源暎ぬるゴシックは SIL OFL 1.1（予約フォント名「源暎/GenEi」）。
 // サブセット化は改変にあたるため、フォント内の名前を「SDC Title」に変えて書き出す。
 import { readdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import fonteditor from 'fonteditor-core';
 
@@ -44,6 +45,10 @@ const codepoints = new Set();
 for (const [from, to] of ranges) for (let c = from; c <= to; c++) codepoints.add(c);
 for (const file of [...(await sourceFiles('src')), 'index.html']) {
   for (const ch of await readFile(file, 'utf8')) codepoints.add(ch.codePointAt(0));
+}
+// チーム名（npm run build:teams の出力）。先に build:teams を実行しておくこと
+if (existsSync('public/teams.json')) {
+  for (const ch of await readFile('public/teams.json', 'utf8')) codepoints.add(ch.codePointAt(0));
 }
 
 await woff2.init();

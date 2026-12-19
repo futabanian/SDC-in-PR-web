@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ComponentType } from 'react';
 import { BackgroundWord, Logo, Tonbo } from './components/Chrome';
 import DotNav from './components/DotNav';
 import Intro from './components/Intro';
@@ -9,13 +9,19 @@ import About from './slides/About';
 import Entry from './slides/Entry';
 import Prize from './slides/Prize';
 import Schedule from './slides/Schedule';
+import Teams from './slides/Teams';
 
-const SLIDES = [
+type Slide = { id: string; label: string; bg?: string; Body: ComponentType<{ active: boolean }> };
+
+// id に "-" は使わない（URL の #teams-xxx の "-" より前をページとして読むため）
+const SLIDES: Slide[] = [
   { id: 'about', label: 'SDCとは？', bg: 'whatis', Body: About },
   { id: 'prize', label: '賞金・表彰', bg: 'prize', Body: Prize },
   { id: 'schedule', label: 'スケジュール', bg: 'schedule', Body: Schedule },
   { id: 'entry', label: '参加方法', bg: 'entry', Body: Entry },
-] as const;
+  // TODO: 背景の英字 TEAMS の素材が届いたら bg: 'teams' を足す
+  { id: 'teams', label: 'チーム一覧', Body: Teams },
+];
 const IDS = SLIDES.map((s) => s.id);
 const SITE_TITLE = 'SDC#2';
 
@@ -56,8 +62,8 @@ export default function App() {
                 className="page"
               >
                 <Stage scale={scale}>
-                  <BackgroundWord name={bg} />
-                  <Body />
+                  {bg && <BackgroundWord name={bg} />}
+                  <Body active={active} />
                   <Logo />
                   <Tonbo />
                 </Stage>
