@@ -79,7 +79,10 @@ function oklchToHex(L: number, C: number, h: number) {
 
 type Stop = { offset: number; L: number; color: string };
 
-/** 並び方: 暗→明（夕暮れ）／明→暗／中央が明るい（もや）／2 つの色相を行き来 */
+/**
+ * 並び方: 暗→明（夕暮れ）／明→暗／中央が明るい（もや）／似た 2 色を行き来（さざなみ）
+ * ※ 乱数を引く順番と回数を変えると全チームの柄が変わるので、変えるときは結果を見比べること
+ */
 function makePalette(r: Rng): Stop[] {
   const count = r.int(3, 5);
   const hue = r.range(0, 360);
@@ -95,8 +98,9 @@ function makePalette(r: Rng): Stop[] {
     if (scheme === 'rise') L = dark + (light - dark) * t;
     else if (scheme === 'fall') L = light - (light - dark) * t;
     else if (scheme === 'haze') L = dark + (light - dark) * (1 - Math.abs(t - 0.5) * 2);
-    else L = i % 2 === 0 ? dark + 0.1 : light - 0.1;
-    const h = scheme === 'duo' ? hue + (i % 2) * (120 + drift) : hue + drift * t;
+    else L = (dark + light) / 2 + (i % 2 === 0 ? -0.13 : 0.13);
+    // さざなみは隣り合う色相（15〜40 度差）だけを行き来させる。離れた色同士だと濁って見えるため
+    const h = scheme === 'duo' ? hue + (i % 2) * Math.sign(drift) * (15 + (Math.abs(drift) / 90) * 25) : hue + drift * t;
     const c = chroma * (0.6 + 0.4 * Math.sin(t * Math.PI)); // 端は少し落ち着かせる
     return { offset: t, L, color: oklchToHex(L, c, ((h % 360) + 360) % 360) };
   });

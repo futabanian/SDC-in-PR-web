@@ -11,7 +11,14 @@ import Prize from './slides/Prize';
 import Schedule from './slides/Schedule';
 import Teams from './slides/Teams';
 
-type Slide = { id: string; label: string; bg?: string; Body: ComponentType<{ active: boolean }> };
+type Slide = {
+  id: string;
+  label: string;
+  bg?: string;
+  /** true: 共通の枠（1920×1080 の台紙・ロゴ・トンボ）を使わず、画面いっぱいに自由に描くページ */
+  fullBleed?: boolean;
+  Body: ComponentType<{ active: boolean; scale: number }>;
+};
 
 // id に "-" は使わない（URL の #teams-xxx の "-" より前をページとして読むため）
 const SLIDES: Slide[] = [
@@ -19,8 +26,7 @@ const SLIDES: Slide[] = [
   { id: 'prize', label: '賞金・表彰', bg: 'prize', Body: Prize },
   { id: 'schedule', label: 'スケジュール', bg: 'schedule', Body: Schedule },
   { id: 'entry', label: '参加方法', bg: 'entry', Body: Entry },
-  // TODO: 背景の英字 TEAMS の素材が届いたら bg: 'teams' を足す
-  { id: 'teams', label: 'チーム一覧', Body: Teams },
+  { id: 'teams', label: 'チーム一覧', fullBleed: true, Body: Teams },
 ];
 const IDS = SLIDES.map((s) => s.id);
 const SITE_TITLE = 'SDC#2';
@@ -49,7 +55,7 @@ export default function App() {
           スクロールはホイール等を useSlideNav が受けて 1 ページ単位にしている */}
       <div className="deck" data-intro={intro !== 'done'}>
         <div className="deck-track" style={{ transform: `translateY(${-index * 100}%)` }}>
-          {SLIDES.map(({ id, label, bg, Body }, i) => {
+          {SLIDES.map(({ id, label, bg, fullBleed, Body }, i) => {
             const active = ready && i === index;
             return (
               <section
@@ -61,19 +67,23 @@ export default function App() {
                 data-active={active}
                 className="page"
               >
-                <Stage scale={scale}>
-                  {bg && <BackgroundWord name={bg} />}
-                  <Body active={active} />
-                  <Logo />
-                  <Tonbo />
-                </Stage>
+                {fullBleed ? (
+                  <Body active={active} scale={scale} />
+                ) : (
+                  <Stage scale={scale}>
+                    {bg && <BackgroundWord name={bg} />}
+                    <Body active={active} scale={scale} />
+                    <Logo />
+                    <Tonbo />
+                  </Stage>
+                )}
               </section>
             );
           })}
         </div>
       </div>
       <div className={`transition-opacity duration-700 ${ready ? '' : 'pointer-events-none opacity-0'}`}>
-        <DotNav items={SLIDES} index={index} onSelect={goTo} />
+        <DotNav items={SLIDES} index={index} onSelect={goTo} light={SLIDES[index].fullBleed} />
       </div>
       {intro !== 'done' && <Intro scale={scale} onReveal={onReveal} onDone={onIntroDone} />}
     </div>

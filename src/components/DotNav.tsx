@@ -2,10 +2,16 @@ type Props = {
   items: readonly { id: string; label: string }[];
   index: number;
   onSelect: (i: number) => void;
+  /** 色の濃い背景の上では白い点にする */
+  light?: boolean;
 };
 
 /** 画面右端のページ送りドット。ホバーでページ名を表示 */
-export default function DotNav({ items, index, onSelect }: Props) {
+export default function DotNav({ items, index, onSelect, light = false }: Props) {
+  const on = light ? 'bg-white shadow-[0_0_6px_rgba(0,20,26,.5)]' : 'bg-sdc-4';
+  const off = light
+    ? 'bg-white/60 shadow-[0_0_6px_rgba(0,20,26,.5)] group-hover:bg-white/90'
+    : 'bg-sdc-4/35 group-hover:bg-sdc-4/70';
   return (
     <nav aria-label="ページ" className="fixed right-4 top-1/2 z-20 -translate-y-1/2 md:right-7">
       <ul className="flex flex-col items-end gap-4">
@@ -26,7 +32,7 @@ export default function DotNav({ items, index, onSelect }: Props) {
                 </span>
                 <span
                   className={`block w-2.5 rounded-full transition-all duration-300 ${
-                    active ? 'h-7 bg-sdc-4' : 'h-2.5 bg-sdc-4/35 group-hover:bg-sdc-4/70'
+                    active ? `h-7 ${on}` : `h-2.5 ${off}`
                   }`}
                 />
               </button>
