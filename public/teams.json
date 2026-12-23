@@ -1,0 +1,286 @@
+{
+  "teams": [
+    {
+      "id": "team_sorafuji3644",
+      "name": "ビーコネーター",
+      "members": [
+        {
+          "name": "sorafuji3644",
+          "face": "934317db66614f5b8369103a239792a3"
+        },
+        {
+          "name": "Xootie123235",
+          "face": "172e55f3948f44f1a2a6d8aadc5754a2"
+        },
+        {
+          "name": "maakun888",
+          "face": "65c4908798114e8ba8eb2b1f51fe166e"
+        },
+        {
+          "name": "6prs",
+          "face": "da0df4645b494c0ab2ebf817d66f54ba"
+        },
+        {
+          "name": "riyooooooooooooi",
+          "face": "280a7474014e45a4b92c72166c215a95"
+        }
+      ]
+    },
+    {
+      "id": "team_CountyClaw4",
+      "name": "blameしたら自分",
+      "members": [
+        {
+          "name": "CountyClaw4",
+          "face": "a0a25f1f27bb4416ab713d4e30dbc05e"
+        }
+      ]
+    },
+    {
+      "id": "team_Kirby3",
+      "name": "誕生日プレゼント楽しみ",
+      "members": [
+        {
+          "name": "Kirby3",
+          "face": "ad3231fb48e842c3b529f4945d03f7c0"
+        }
+      ]
+    },
+    {
+      "id": "team_Taranzaaaa",
+      "name": "himadesuwayo",
+      "members": [
+        {
+          "name": "Taranzaaaa",
+          "face": "659f327a87444b0e9a0b83887cddd67d"
+        },
+        {
+          "name": "Solzaria",
+          "face": "a800c584ccbf4f13bc19645383356685"
+        },
+        {
+          "name": "mame_owo",
+          "face": "47f0897997514712accdd89f19009302"
+        },
+        {
+          "name": "_mIrAgEdayo_",
+          "face": "e7c6120626a043df8c038db64cafa1f4"
+        },
+        {
+          "name": "Laminas46",
+          "face": "00993713efed44d3a632811fd875cb18"
+        }
+      ]
+    },
+    {
+      "id": "team_kouki789",
+      "name": "三色パン",
+      "members": [
+        {
+          "name": "kouki789",
+          "face": "a0f737911b7743428d26625f5c8ade64"
+        },
+        {
+          "name": "Syogemon",
+          "face": "769a87355d2d4c98bd8cde9657692355"
+        }
+      ]
+    },
+    {
+      "id": "team_kuruppi_",
+      "name": "民度向上委員会",
+      "members": [
+        {
+          "name": "kuruppi_",
+          "face": "5f8f2a11b3b94e71b20884e1ac7affbc"
+        },
+        {
+          "name": "soramame_256",
+          "face": "71d9e1c1eb964f0aa4064af8b795d392"
+        },
+        {
+          "name": "RAPTORU",
+          "face": "55036cdaed6249b38bb5f618e9fa054e"
+        },
+        {
+          "name": "fatao_",
+          "face": "34cb49b0e6f5431bbbb7ea85b1d3f8d5"
+        }
+      ]
+    },
+    {
+      "id": "team_Hogeinu",
+      "name": "おいしいみかん",
+      "members": [
+        {
+          "name": "Hogeinu",
+          "face": "5c71468986ea4882acfc89b5292993a2"
+        }
+      ]
+    },
+    {
+      "id": "team_lonely_man888",
+      "name": "StarLink",
+      "members": [
+        {
+          "name": "lonely_man888",
+          "face": "367f7dc24cc049a4b6880328acc7d20a"
+        },
+        {
+          "name": "star7ixy",
+          "face": "f341637fb73748b6a599b2e617cbfd61"
+        }
+      ]
+    },
+    {
+      "id": "team_Rattly_fish",
+      "name": "千葉復興委員会",
+      "members": [
+        {
+          "name": "Rattly_fish",
+          "face": "5cf23d19e7994d909f4472b43b5951cb"
+        },
+        {
+          "name": "KZ79",
+          "face": "f760fad1259048778609fecf522091a8"
+        },
+        {
+          "name": "Akiki1105",
+          "face": "d3b370d3947d45de93764833e89df2d6"
+        }
+      ]
+    },
+    {
+      "id": "team_Kurumi1011",
+      "name": "空手踊りの定理",
+      "members": [
+        {
+          "name": "Kurumi1011",
+          "face": "bc876c5b3633485cb8db729ee41b2287"
+        },
+        {
+          "name": "take884",
+          "face": "728cc7646cfb4c379b76a7f344ef0a3d"
+        },
+        {
+          "name": "877Banana877",
+          "face": "368419056d4a4c139e4771e518835732"
+        },
+        {
+          "name": "De1aware",
+          "face": "a00e21c712304d0a84c3f356c8bbb692"
+        },
+        {
+          "name": "_Pylori_",
+          "face": "740566c9d24944c79dee579eea5d46a5"
+        }
+      ]
+    },
+    {
+      "id": "team_Suzux",
+      "name": "孔雀のごとき飛翔",
+      "members": [
+        {
+          "name": "Suzux",
+          "face": "981c2cd012634391a97bdf9e86bd093c"
+        }
+      ]
+    },
+    {
+      "id": "team_ROOYROOY",
+      "name": "ぼっち制作部",
+      "members": [
+        {
+          "name": "ROOYROOY",
+          "face": "8cebeb059e5242758208f9c6bb77545e"
+        }
+      ]
+    },
+    {
+      "id": "team_MowChan",
+      "name": "モ",
+      "members": [
+        {
+          "name": "MowChan",
+          "face": "f1f865c758f44e2a8fa6cee4edc49595"
+        }
+      ]
+    },
+    {
+      "id": "team_magucup_1202",
+      "name": "優勝したら新しいロビーをください",
+      "members": [
+        {
+          "name": "magucup_1202",
+          "face": "ebc9b0c412e743f38b8bd4c3f1174713"
+        }
+      ]
+    },
+    {
+      "id": "team_yuruku4020",
+      "name": "ゆかいすぎわろた",
+      "members": [
+        {
+          "name": "yuruku4020",
+          "face": "b4895cf4daa24a3689f184938b06322b"
+        },
+        {
+          "name": "arumaziro1003",
+          "face": "3adba34183c84e4e8f6244b9104f8367"
+        },
+        {
+          "name": "ramune1211",
+          "face": "86d709f0834449ebb6d6221f5c338c6d"
+        },
+        {
+          "name": "noya_yu",
+          "face": "95df2806156b400ca6974264a2466acb"
+        }
+      ]
+    },
+    {
+      "id": "team_sakuramocchy",
+      "name": "人力Fable",
+      "members": [
+        {
+          "name": "sakuramocchy",
+          "face": "db7c63995b244353b70c9e2ec64754f3"
+        },
+        {
+          "name": "tem4nu1",
+          "face": "eb345a4ec6ba4badb4fc0e44604841b0"
+        },
+        {
+          "name": "ckurim312008",
+          "face": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "team_Matchaan",
+      "name": "SimpleSpace",
+      "members": [
+        {
+          "name": "Matchaan",
+          "face": "4ce97063ad3b4a9aba15ba196cb3a5e6"
+        },
+        {
+          "name": "Nak_Ymi",
+          "face": "7eb55dc82d88483a8945bb35ab4c7c65"
+        },
+        {
+          "name": "nekok500",
+          "face": "f22b8c2723504c78a929f928f3c99450"
+        },
+        {
+          "name": "npy0",
+          "face": "4f0b27a27c944c5dbce21b771a16be3e"
+        },
+        {
+          "name": "kuroneko6423",
+          "face": "d95cded2ecc14e72b66e34cb3918f520"
+        }
+      ]
+    }
+  ]
+}
