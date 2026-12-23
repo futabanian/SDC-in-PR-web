@@ -24,10 +24,5 @@ dist-ssr
 *.sw?
 
 # 背景の元データ（大きいので git 管理外。npm run build:backgrounds の入力）
-# フォントの元データ assets-src/fonts はデプロイ時にチーム名の文字を足して作り直すので git に入れる
+# フォントの元データ assets-src/fonts は、チームを更新するたびに使うので git に入れる
 assets-src/backgrounds/
-
-# チーム一覧（npm run build:teams で毎回作る。ローカル確認用の入力 teams.local.json も含む）
-public/teams.json
-public/faces/
-teams.local.json

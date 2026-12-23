@@ -1,109 +1,88 @@
 /**
  * SDC#2 チーム一覧を Web サイトへ渡す Google Apps Script。
- * エントリー管理のスプレッドシートに「拡張機能 → Apps Script」から貼り付けて使う。
  *
- * できること
- *   1. Web アプリとして公開すると、受付済みチームの JSON を返す（サイトのビルド時に読みに来る）
- *   2. シートのメニュー「SDC → サイトに反映」で、GitHub のデプロイを動かす
+ * 使い方
+ *   エントリー管理のスプレッドシートで「拡張機能 → Apps Script」を開き、この内容を全部貼り付けて保存。
+ *   シートを開き直すと、メニューに「SDC → サイト用データをコピー」が出る。
+ *   押して出てきた文字をコピーし、PC で npm run update:teams を実行する（README 参照）。
  *
- * 公開するのは「TEAM ID / チーム名 / チームリーダー / 開発メンバー / テスター」だけ。
- * 受付にチェックが入っていないチームは出さない。
- *
- * 初回の設定（README の手順も参照）
- *   - SHEET_NAME を実際のシート名に合わせる
- *   - デプロイ → 新しいデプロイ → 種類「ウェブアプリ」、実行ユーザー「自分」、アクセス「全員」
- *     → 表示された URL を GitHub リポジトリの Variables に TEAMS_URL として登録
- *   - プロジェクトの設定 → スクリプト プロパティに GITHUB_TOKEN を登録
- *     （fine-grained token。対象リポジトリだけ、Actions: Read and write）
+ * 書き出すのは、受付にチェックが入ったチームの「TEAM ID / チーム名 / チームリーダー / 開発メンバー」だけ。
+ * 外部への公開や送信はしない。
  */
 
-const SHEET_NAME = 'チーム'; // ← 実際のシート名に変える
-const GITHUB_REPO = 'futabanian/SDC-in-PR-web';
-const WORKFLOW_FILE = 'deploy.yml';
-const BRANCH = 'master';
-
-// 見出し（1 行目）の文字で列を探す。列の並びを変えても動く
+// 見出しの文字で列を探す。シート名や列の並びを変えても動く
 const COLUMNS = {
   id: 'TEAM ID',
   name: 'チーム名',
   leader: 'チームリーダー',
   members: '開発メンバー',
-  testers: 'テスター',
   accepted: '受付',
 };
+const HEADER_ROWS = 5; // 見出しは上から 5 行のどこかにあるものとする
 
 function onOpen() {
-  SpreadsheetApp.getUi()
-    .createMenu('SDC')
-    .addItem('サイトに反映', 'publishToSite')
-    .addItem('公開される内容を確認', 'previewTeams')
-    .addToUi();
+  SpreadsheetApp.getUi().createMenu('SDC').addItem('サイト用データをコピー', 'showTeams').addToUi();
 }
 
-/** Web アプリの入口。受付済みチームを JSON で返す */
-function doGet() {
-  const body = JSON.stringify({ updatedAt: new Date().toISOString(), teams: readTeams() });
-  return ContentService.createTextOutput(body).setMimeType(ContentService.MimeType.JSON);
+/** 見出しがそろっているシートを探す。いま開いているシートを優先する */
+function findTable() {
+  const book = SpreadsheetApp.getActive();
+  for (const sheet of [book.getActiveSheet(), ...book.getSheets()]) {
+    const values = sheet.getDataRange().getValues();
+    for (let r = 0; r < Math.min(HEADER_ROWS, values.length); r++) {
+      const header = values[r].map((v) => String(v).trim());
+      const col = {};
+      for (const key of Object.keys(COLUMNS)) col[key] = header.indexOf(COLUMNS[key]);
+      if (Object.values(col).every((i) => i >= 0)) return { col, rows: values.slice(r + 1) };
+    }
+  }
+  throw new Error(`見出し「${Object.values(COLUMNS).join(' / ')}」がそろったシートが見つかりません`);
 }
 
 function readTeams() {
-  const sheet = SpreadsheetApp.getActive().getSheetByName(SHEET_NAME);
-  if (!sheet) throw new Error(`シート「${SHEET_NAME}」が見つかりません。SHEET_NAME を確認してください`);
-  const [header, ...rows] = sheet.getDataRange().getValues();
-  const col = {};
-  for (const [key, title] of Object.entries(COLUMNS)) {
-    const i = header.findIndex((h) => String(h).trim() === title);
-    if (i < 0) throw new Error(`見出し「${title}」の列が見つかりません`);
-    col[key] = i;
-  }
-  // セル内の改行・カンマ・空白区切りのどれでも MCID を拾う
-  const ids = (v) =>
-    String(v || '')
-      .split(/[\s,、]+/)
-      .map((s) => s.trim())
-      .filter(Boolean);
-
+  const { col, rows } = findTable();
+  const text = (v) => String(v === null || v === undefined ? '' : v).trim();
   return rows
-    .filter((r) => r[col.accepted] === true && String(r[col.id]).trim())
+    .filter((r) => r[col.accepted] === true && text(r[col.id]))
     .map((r) => ({
-      id: String(r[col.id]).trim(),
-      name: String(r[col.name] || '').trim(),
-      leader: String(r[col.leader] || '').trim(),
-      members: ids(r[col.members]),
-      testers: ids(r[col.testers]),
+      id: text(r[col.id]),
+      name: text(r[col.name]),
+      leader: text(r[col.leader]),
+      // セル内の改行・カンマ・空白区切りのどれでも MCID を拾う
+      members: text(r[col.members])
+        .split(/[\s,、]+/)
+        .filter(Boolean),
     }));
 }
 
-/** 公開される内容をダイアログで確認する */
-function previewTeams() {
+/** 書き出す内容を、確認用の一覧とコピー用の文字で表示する */
+function showTeams() {
   const teams = readTeams();
-  const text = teams
-    .map((t, i) => `${i + 1}. ${t.name || '(チーム名なし)'} … ${[t.leader, ...t.members].join(', ')}`)
-    .join('\n');
-  SpreadsheetApp.getUi().alert(`${teams.length} チームが公開されます`, text || '(なし)', SpreadsheetApp.getUi().ButtonSet.OK);
-}
-
-/** GitHub のデプロイ（ビルド時にこのスクリプトの JSON を読みに来る）を動かす */
-function publishToSite() {
-  const ui = SpreadsheetApp.getUi();
-  const token = PropertiesService.getScriptProperties().getProperty('GITHUB_TOKEN');
-  if (!token) {
-    ui.alert('スクリプト プロパティに GITHUB_TOKEN が設定されていません');
-    return;
-  }
-  const res = UrlFetchApp.fetch(
-    `https://api.github.com/repos/${GITHUB_REPO}/actions/workflows/${WORKFLOW_FILE}/dispatches`,
-    {
-      method: 'post',
-      contentType: 'application/json',
-      headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' },
-      payload: JSON.stringify({ ref: BRANCH }),
-      muteHttpExceptions: true,
-    },
+  const escape = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const list = teams
+    .map((t) => `<li><b>${escape(t.name || '（チーム名なし）')}</b> ${escape([t.leader, ...t.members].join(', '))}</li>`)
+    .join('');
+  const html = `<!doctype html>
+<style>
+  body { font: 14px/1.6 sans-serif; margin: 0; color: #00141a; }
+  ol { margin: 0 0 12px; padding-left: 2em; max-height: 230px; overflow: auto; }
+  textarea { box-sizing: border-box; width: 100%; height: 70px; font: 11px monospace; }
+  button { margin-top: 10px; padding: 8px 20px; font: bold 14px sans-serif; border: 0; border-radius: 4px; background: #008fb3; color: #fff; cursor: pointer; }
+</style>
+<ol>${list}</ol>
+<textarea id="data" readonly>${escape(JSON.stringify({ teams }))}</textarea>
+<button id="copy">コピー</button> <span id="done"></span>
+<script>
+  document.getElementById('copy').onclick = function () {
+    document.getElementById('data').select();
+    var ok = document.execCommand('copy');
+    document.getElementById('done').textContent = ok
+      ? 'コピーしました。PC で npm run update:teams を実行してください'
+      : 'コピーできませんでした。上の文字を Ctrl+C でコピーしてください';
+  };
+</script>`;
+  SpreadsheetApp.getUi().showModalDialog(
+    HtmlService.createHtmlOutput(html).setWidth(560).setHeight(420),
+    `サイトに載る ${teams.length} チーム`,
   );
-  if (res.getResponseCode() === 204) {
-    ui.alert('サイトの更新を始めました。数分で反映されます。');
-  } else {
-    ui.alert(`更新に失敗しました（${res.getResponseCode()}）\n${res.getContentText()}`);
-  }
 }

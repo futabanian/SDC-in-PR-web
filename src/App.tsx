@@ -3,8 +3,10 @@ import { BackgroundWord, Logo, Tonbo } from './components/Chrome';
 import DotNav from './components/DotNav';
 import Intro from './components/Intro';
 import Stage from './components/Stage';
+import { useRoster, type Roster } from './hooks/useRoster';
 import { useStageScale } from './hooks/useStageScale';
-import { useSlideNav } from './hooks/useSlideNav';
+import { useSlideNav, type Gesture } from './hooks/useSlideNav';
+import { labelOf } from './lib/teams';
 import About from './slides/About';
 import Entry from './slides/Entry';
 import Prize from './slides/Prize';
@@ -17,7 +19,7 @@ type Slide = {
   bg?: string;
   /** true: 共通の枠（1920×1080 の台紙・ロゴ・トンボ）を使わず、画面いっぱいに自由に描くページ */
   fullBleed?: boolean;
-  Body: ComponentType<{ active: boolean; scale: number }>;
+  Body: ComponentType<{ active: boolean; roster: Roster }>;
 };
 
 // id に "-" は使わない（URL の #teams-xxx の "-" より前をページとして読むため）
@@ -40,13 +42,26 @@ export default function App() {
   const onIntroDone = useCallback(() => setIntro('done'), []);
   const ready = intro !== 'playing';
 
-  const { index, goTo } = useSlideNav(IDS, ready);
+  const roster = useRoster();
+  const { teams, open, setOpen, move } = roster;
+  const onGesture = useCallback(
+    (g: Gesture, id: string) => {
+      if (id !== 'teams' || open === null) return false;
+      if (g === 'up') setOpen(null);
+      else if (g !== 'down') move(g === 'right' ? 1 : -1);
+      return true;
+    },
+    [open, setOpen, move],
+  );
+  const { index, goTo } = useSlideNav(IDS, ready, onGesture);
   const scale = useStageScale();
 
-  // タブのタイトルを表示中のページに合わせる（1 ページ目はサイト名だけ）
+  // タブのタイトルを表示中のページに合わせる（1 ページ目はサイト名だけ、チームを開いていればチーム名）
+  const { id, label, fullBleed } = SLIDES[index];
+  const team = id === 'teams' && open !== null ? teams?.[open] : undefined;
   useEffect(() => {
-    document.title = index === 0 ? SITE_TITLE : `${SLIDES[index].label} | SDC#2`;
-  }, [index]);
+    document.title = index === 0 ? SITE_TITLE : `${team ? labelOf(team) : label} | SDC#2`;
+  }, [index, label, team]);
 
   return (
     <div className="paper-noise h-full">
@@ -68,11 +83,11 @@ export default function App() {
                 className="page"
               >
                 {fullBleed ? (
-                  <Body active={active} scale={scale} />
+                  <Body active={active} roster={roster} />
                 ) : (
                   <Stage scale={scale}>
                     {bg && <BackgroundWord name={bg} />}
-                    <Body active={active} scale={scale} />
+                    <Body active={active} roster={roster} />
                     <Logo />
                     <Tonbo />
                   </Stage>
@@ -82,8 +97,12 @@ export default function App() {
           })}
         </div>
       </div>
-      <div className={`transition-opacity duration-700 ${ready ? '' : 'pointer-events-none opacity-0'}`}>
-        <DotNav items={SLIDES} index={index} onSelect={goTo} light={SLIDES[index].fullBleed} />
+      {/* チームの紹介を開いているあいだと、名前が画面の端まで来るスマホの一覧では、ページ送りの点を隠す */}
+      <div
+        inert={!ready || !!team}
+        className={`transition-opacity ${team ? 'duration-200' : 'duration-700'} ${ready && !team ? '' : 'opacity-0'} ${fullBleed ? 'max-md:hidden' : ''}`}
+      >
+        <DotNav items={SLIDES} index={index} onSelect={goTo} ink={fullBleed} />
       </div>
       {intro !== 'done' && <Intro scale={scale} onReveal={onReveal} onDone={onIntroDone} />}
     </div>

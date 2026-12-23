@@ -1,6 +1,6 @@
 // サイトで使う文字だけに絞った Web フォント（woff2）を作る。
-//   入力: assets-src/fonts/*.ttf（git 管理外）
-//   出力: public/fonts/sdc-title.woff2, public/fonts/sdc-body.woff2
+//   入力: assets-src/fonts/*.ttf
+//   出力: public/fonts/sdc-title.woff2, sdc-team.woff2, sdc-body.woff2
 // 文言に新しい漢字を足したら、もう一度実行すること: npm run build:fonts
 //
 // 源暎ぬるゴシックは SIL OFL 1.1（予約フォント名「源暎/GenEi」）。
@@ -14,6 +14,7 @@ const { Font, woff2 } = fonteditor;
 
 const FONTS = [
   { src: 'assets-src/fonts/GenEiNuGothic-EB.ttf', out: 'public/fonts/sdc-title.woff2', family: 'SDC Title' },
+  { src: 'assets-src/fonts/LINESeedJP-ExtraBold.ttf', out: 'public/fonts/sdc-team.woff2', family: 'SDC Team' },
   { src: 'assets-src/fonts/rounded-mplus-2m-medium.ttf', out: 'public/fonts/sdc-body.woff2', family: 'SDC Body' },
 ];
 
@@ -46,7 +47,7 @@ for (const [from, to] of ranges) for (let c = from; c <= to; c++) codepoints.add
 for (const file of [...(await sourceFiles('src')), 'index.html']) {
   for (const ch of await readFile(file, 'utf8')) codepoints.add(ch.codePointAt(0));
 }
-// チーム名（npm run build:teams の出力）。先に build:teams を実行しておくこと
+// チーム名（npm run update:teams の出力。update:teams は最後にこのスクリプトも動かす）
 if (existsSync('public/teams.json')) {
   for (const ch of await readFile('public/teams.json', 'utf8')) codepoints.add(ch.codePointAt(0));
 }

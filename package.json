@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "build:backgrounds": "node scripts/build-backgrounds.mjs",
     "build:fonts": "node scripts/build-fonts.mjs",
-    "build:teams": "node scripts/build-teams.mjs"
+    "update:teams": "node scripts/update-teams.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.8.0",

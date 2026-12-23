@@ -6,11 +6,18 @@
  * サイトで使う文字だけに絞ったフォント（npm run build:fonts で生成）。
  * 太さは 1 種類だけなので、全ウエイトに同じファイルを当てて疑似ボールドを防ぐ。
  *   SDC Title … 源暎ぬるゴシック EB（SIL OFL 1.1、public/fonts/LICENSE-GenEiNuGothic.txt）
+ *   SDC Team  … LINE Seed JP ExtraBold（SIL OFL 1.1、public/fonts/LICENSE-LINESeedJP.txt）。チーム一覧だけで使う
  *   SDC Body  … Rounded M+ 2m medium（M+ FONTS License、public/fonts/LICENSE-RoundedMplus.txt）
  */
 @font-face {
   font-family: 'SDC Title';
   src: url('/fonts/sdc-title.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'SDC Team';
+  src: url('/fonts/sdc-team.woff2') format('woff2');
   font-weight: 100 900;
   font-display: swap;
 }
@@ -132,7 +139,63 @@ body {
   animation: nudge 1.6s ease-in-out infinite;
 }
 
+/* ---- チーム一覧（Teams.tsx） ----
+ * 大きさはすべて Teams.tsx が画面に合わせて決める。ここは色と、一覧の登場だけ */
+.lineup-item {
+  opacity: 0;
+  transform: translateY(0.45em);
+}
+.page:not([data-active='true']) .lineup-item {
+  transition:
+    opacity 0s 0.9s,
+    transform 0s 0.9s; /* all にすると文字の大きさの測定まで遅れる */
+}
+.page[data-active='true'] .lineup-item {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.35s ease calc(var(--i) * 16ms + 300ms),
+    transform 0.55s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 16ms + 300ms);
+}
+/* 名前にカーソルを合わせると、ほかの名前が背景へ沈む */
+.lineup-item > * {
+  transition:
+    color 0.18s ease,
+    opacity 0.35s ease 0.18s; /* 紹介から戻ったとき */
+}
+.lineup-item [data-part='face'] {
+  transition: opacity 0.18s ease;
+}
+.lineup[data-focus='true'] .lineup-item:not([data-on='true']) {
+  color: #00a9d6;
+}
+.lineup[data-focus='true'] .lineup-item:not([data-on='true']) [data-part='face'] {
+  opacity: 0.22;
+}
+/* 作品の画像の切り替え。次の画像が下からせり上がる */
+.image-rise {
+  animation: image-rise 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes image-rise {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+/* チームを開いているあいだは一覧ごと消す（位置を測るので display では消さない） */
+.lineup[data-open='true'] .lineup-item > * {
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .page .lineup-item {
+    opacity: 1;
+    transform: none;
+    transition: none !important;
+  }
   .deck-track,
   .page .reveal,
   .page .grow-x,
@@ -147,7 +210,8 @@ body {
   .page .grow-y {
     clip-path: none;
   }
-  .nudge {
+  .nudge,
+  .image-rise {
     animation: none;
   }
 }
