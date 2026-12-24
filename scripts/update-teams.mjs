@@ -27,6 +27,8 @@ function readClipboard() {
   return execFileSync(cmd, args, { encoding: 'utf8' });
 }
 
+const SHEET_ERROR = /^#(REF!|N\/A|VALUE!|NAME\?|DIV\/0!|NUM!|NULL!|ERROR!)$/;
+
 /** @returns {{ id: string, name: string, leader: string, members: string[] }[]} */
 function parseTeams(text, from) {
   let data;
@@ -46,6 +48,11 @@ function parseTeams(text, from) {
   return data.teams.map((t, i) => {
     if (!isText(t.id) || !t.id || !isText(t.name) || !isText(t.leader) || !Array.isArray(t.members) || !t.members.every(isText))
       throw new UserError(`${i + 1} 番目のチームのデータが壊れています。コピーし直してください。`);
+    const broken = [t.id, t.name, t.leader, ...t.members].find((v) => SHEET_ERROR.test(v));
+    if (broken)
+      throw new UserError(
+        `「${t.name || t.id}」に、シートの数式エラー「${broken}」が入っています。チーム一覧は前のままです。\nシートのそのチームの行を直してから、コピーし直してください。`,
+      );
     if (seen.has(t.id)) throw new UserError(`TEAM ID「${t.id}」が 2 回出てきます。シートを直してください。`);
     seen.add(t.id);
     const members = [...new Set([t.leader, ...t.members].filter(Boolean))];
@@ -71,7 +78,9 @@ async function getJson(url, init) {
 }
 
 /** MCID → { name（正しい大文字小文字）, uuid }。10 件ずつまとめて問い合わせる */
-async function lookupProfiles(names) {
+async function lookupProfiles(mcids) {
+  // MCID に使えない文字が 1 件でもあると 10 件まとめて断られるので、先に除く（「見つかりません」と表示される）
+  const names = mcids.filter((n) => /^\w{1,16}$/.test(n));
   const found = new Map();
   for (let i = 0; i < names.length; i += 10) {
     const list = await getJson('https://api.minecraftservices.com/minecraft/profile/lookup/bulk/byname', {
