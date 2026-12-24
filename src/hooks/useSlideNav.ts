@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-const TRANSITION_LOCK_MS = 850; // 切り替えアニメーション中は次の入力を受け付けない
 const GESTURE_IDLE_MS = 180; // ホイールが止まってから次のジェスチャーとみなすまで
 const SWIPE_MIN_PX = 50;
 
@@ -11,10 +10,12 @@ const pageOfHash = () => window.location.hash.slice(1).split('-')[0];
 /**
  * ホイール・スワイプ・キーボードで 1 枚ずつ切り替えるスライド送り。
  * 表示中のスライドは URL の #ハッシュ と同期する。
+ * travelMs は切り替えにかかる時間。動いているあいだは次の入力を受け付けない。
  * onGesture はページ送りの前に呼ばれ、true を返すとページは切り替わらない（チーム紹介を閉じる・隣のチームへ、など）。
  */
 export function useSlideNav(
   ids: readonly string[],
+  travelMs: (from: number, to: number) => number,
   enabled = true,
   onGesture?: (g: Gesture, id: string) => boolean,
 ) {
@@ -24,8 +25,11 @@ export function useSlideNav(
     return i >= 0 ? i : 0;
   }, [ids]);
 
-  const [index, setIndex] = useState(fromHash);
-  const [direction, setDirection] = useState<1 | -1>(1);
+  // from は直前にいたページ。開いたばかりなら null
+  const [{ index, from }, setAt] = useState<{ index: number; from: number | null }>(() => ({
+    index: fromHash(),
+    from: null,
+  }));
   const indexRef = useRef(index);
   const lockUntil = useRef(0);
   const enabledRef = useRef(enabled);
@@ -38,12 +42,11 @@ export function useSlideNav(
       const target = Math.max(0, Math.min(ids.length - 1, next));
       const now = performance.now();
       if (!enabledRef.current || target === indexRef.current || now < lockUntil.current) return;
-      lockUntil.current = now + TRANSITION_LOCK_MS;
-      setDirection(target > indexRef.current ? 1 : -1);
+      lockUntil.current = now + travelMs(indexRef.current, target);
+      setAt({ index: target, from: indexRef.current });
       indexRef.current = target;
-      setIndex(target);
     },
-    [ids.length],
+    [ids.length, travelMs],
   );
   /** 上下はページ送り、左右はページ側が受け取らなければ何もしない。受け取り手がいたら true */
   const gesture = useCallback(
@@ -150,5 +153,5 @@ export function useSlideNav(
     return () => window.removeEventListener('keydown', onKey);
   }, [goTo, gesture, ids.length]);
 
-  return { index, direction, goTo };
+  return { index, from, goTo };
 }

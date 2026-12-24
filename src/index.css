@@ -55,8 +55,8 @@ body {
 }
 
 /* ---- ページ送り ----
- * ページは縦に並んでいて、.deck-track ごと上下に動かす（App.tsx）。
- * 動いている時間は useSlideNav の TRANSITION_LOCK_MS と揃える */
+ * ページは縦に並んでいて、.deck-track ごと上下に動かす。
+ * --travel は動いている時間（App.tsx の TRAVEL_MS） */
 .deck {
   position: fixed;
   inset: 0;
@@ -65,7 +65,18 @@ body {
 }
 .deck-track {
   height: 100%;
-  transition: transform 0.85s cubic-bezier(0.7, 0, 0.25, 1);
+  transition: transform var(--travel) cubic-bezier(0.7, 0, 0.25, 1);
+}
+/* チーム一覧の地の水色。ページの切れ目を見せず、移動しながら画面全体の色を変える */
+.deck-flood {
+  position: absolute;
+  inset: 0;
+  background: #00ccff;
+  opacity: 0;
+  transition: opacity calc(var(--travel) * 0.55) ease-in-out calc(var(--travel) * 0.12);
+}
+.deck-flood[data-on='true'] {
+  opacity: 1;
 }
 .page {
   position: relative;
@@ -88,22 +99,25 @@ body {
   clip-path: inset(100% 0 0 0 round 16px 16px 0 0);
 }
 .page:not([data-active='true']) :is(.reveal, .grow-x, .grow-y) {
-  transition: all 0s 0.9s;
+  transition: all 0s calc(var(--travel) + 50ms);
+}
+.page[data-active='true'] {
+  --arrive: calc(var(--travel) * 0.41); /* ページが見え始めるころ */
 }
 .page[data-active='true'] .reveal {
   opacity: 1;
   transform: none;
   transition:
-    opacity 0.6s ease calc(var(--d, 0ms) + 350ms),
-    transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--d, 0ms) + 350ms);
+    opacity 0.6s ease calc(var(--d, 0ms) + var(--arrive)),
+    transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--d, 0ms) + var(--arrive));
 }
 .page[data-active='true'] .grow-x {
   clip-path: inset(0 0 0 0 round 12px);
-  transition: clip-path 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--d, 0ms) + 350ms);
+  transition: clip-path 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--d, 0ms) + var(--arrive));
 }
 .page[data-active='true'] .grow-y {
   clip-path: inset(0 0 0 0 round 16px 16px 0 0);
-  transition: clip-path 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--d, 0ms) + 350ms);
+  transition: clip-path 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--d, 0ms) + var(--arrive));
 }
 
 /* ---- オープニング（Intro.tsx） ---- */
@@ -145,17 +159,24 @@ body {
   opacity: 0;
   transform: translateY(0.45em);
 }
-.page:not([data-active='true']) .lineup-item {
+.lineup-bar {
+  opacity: 0;
+}
+.page:not([data-active='true']) :is(.lineup-item, .lineup-bar) {
   transition:
-    opacity 0s 0.9s,
-    transform 0s 0.9s; /* all にすると文字の大きさの測定まで遅れる */
+    opacity 0s calc(var(--travel) + 50ms),
+    transform 0s calc(var(--travel) + 50ms); /* all にすると文字の大きさの測定まで遅れる */
 }
 .page[data-active='true'] .lineup-item {
   opacity: 1;
   transform: none;
   transition:
-    opacity 0.35s ease calc(var(--i) * 16ms + 300ms),
-    transform 0.55s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 16ms + 300ms);
+    opacity 0.35s ease calc(var(--i) * 16ms + var(--enter)),
+    transform 0.55s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 16ms + var(--enter));
+}
+.page[data-active='true'] .lineup-bar {
+  opacity: 1;
+  transition: opacity 0.35s ease var(--enter);
 }
 /* 名前にカーソルを合わせると、ほかの名前が背景へ沈む */
 .lineup-item > * {
@@ -191,12 +212,14 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .page .lineup-bar,
   .page .lineup-item {
     opacity: 1;
     transform: none;
     transition: none !important;
   }
   .deck-track,
+  .deck-flood,
   .page .reveal,
   .page .grow-x,
   .page .grow-y {

@@ -9,7 +9,7 @@ import {
 } from 'react';
 import type { Roster } from '../hooks/useRoster';
 import { layoutLineup } from '../lib/lineup';
-import { EASE_OUT, enterFrom, flyFrom, prefersReducedMotion } from '../lib/motion';
+import { EASE_OUT, enterFrom, flyFrom, landTitle, prefersReducedMotion } from '../lib/motion';
 import { inkOf, loadTeamFont, TEAM_FONT, TEAM_TRACKING } from '../lib/teamFont';
 import { labelOf, nameOf, type Player, type Team } from '../lib/teams';
 
@@ -51,7 +51,9 @@ function useTeamFont() {
   return ready;
 }
 
-export default function Teams({ active, roster }: { active: boolean; roster: Roster }) {
+type Props = { active: boolean; arriving: boolean; roster: Roster };
+
+export default function Teams({ active, arriving, roster }: Props) {
   const { teams, open, setOpen, move } = roster;
   const { w, h } = useWindowSize();
   const fontReady = useTeamFont();
@@ -60,6 +62,7 @@ export default function Teams({ active, roster }: { active: boolean; roster: Ros
   // 画面の余白。大きな画面で 100px 前後、スマホで 20px
   const margin = Math.max(20, Math.min(w, h * 1.78) * 0.052);
   const bar = Math.max(26, Math.min(h * 0.052, w * 0.075)); // 上の列（ロゴなど）の高さ
+  const lockup = Math.min(bar, w * 0.06); // ロゴと題の高さ。スマホでは人数まで 1 列に収まるように小さく
 
   const list = useRef<HTMLUListElement>(null);
   const itemAt = (i: number) => list.current?.children[i];
@@ -77,6 +80,17 @@ export default function Teams({ active, roster }: { active: boolean; roster: Ros
       items[i].style.top = `${p.top}px`;
     });
   }, [teams, w, h, fontReady]);
+
+  // ---- ほかのページから来たとき、題が大きく現れてから上の列に収まる ----
+  const root = useRef<HTMLDivElement>(null);
+  const title = useRef<HTMLHeadingElement>(null);
+  const listed = useRef(true);
+  useLayoutEffect(() => {
+    listed.current = open === null;
+  }, [open]);
+  useLayoutEffect(() => {
+    if (arriving && listed.current) return landTitle(title.current!, root.current!);
+  }, [arriving]);
 
   // ---- 一覧と紹介のあいだで、名前と顔を飛ばす ----
   const [openedFrom, setOpenedFrom] = useState<Rects | null>(null);
@@ -114,9 +128,16 @@ export default function Teams({ active, roster }: { active: boolean; roster: Ros
   const focused = hovered !== null ? teams?.[hovered] : undefined;
 
   return (
+    // 地の水色は、ページではなく画面のほうに敷いてある（index.css の .deck-flood）
     <div
-      className="absolute inset-0 overflow-hidden bg-sdc-3 text-sdc-6"
-      style={{ fontFamily: TEAM_FONT }}
+      ref={root}
+      className="absolute inset-0 overflow-hidden text-sdc-6"
+      style={
+        {
+          fontFamily: TEAM_FONT,
+          '--enter': arriving ? 'calc(var(--travel) * 0.8)' : '300ms', // 題が収まりかけてから名前を出す
+        } as CSSProperties
+      }
     >
       {teams?.length === 0 && (
         <p className="absolute leading-none" style={{ left: margin, bottom: margin, fontSize: Math.min(h * 0.2, w * 0.11) }}>
@@ -179,14 +200,26 @@ export default function Teams({ active, roster }: { active: boolean; roster: Ros
         />
       )}
 
-      {/* 上の列: ロゴと、いまの状態に合わせたひとこと */}
+      {/* 上の列: ロゴと題、いまの状態に合わせたひとこと */}
       <div
-        className="absolute flex items-center justify-between"
-        style={{ left: margin, right: margin, top: margin * 0.7, height: bar, fontSize: bar * 0.52 }}
+        className="lineup-bar absolute flex items-center justify-between"
+        style={{ left: margin, right: margin, top: margin * 0.7, height: bar, fontSize: Math.max(13, lockup * 0.52) }}
       >
-        <img src="/sdc2-logo-static.svg" alt="SDC#2" className="h-full w-auto [filter:brightness(0)_invert(1)]" />
+        <img
+          src="/sdc2-logo-static.svg"
+          alt="SDC#2"
+          className="page-logo w-auto shrink-0 [filter:brightness(0)_invert(1)]"
+          style={{ height: lockup }}
+        />
+        <h2
+          ref={title}
+          className={`shrink-0 whitespace-nowrap leading-none text-white transition-opacity duration-200 ${open !== null ? 'opacity-0' : ''}`}
+          style={{ fontSize: lockup * 0.98, letterSpacing: `${TEAM_TRACKING}em`, marginLeft: '0.5em', marginRight: 'auto' }}
+        >
+          チーム一覧
+        </h2>
         {open !== null ? (
-          <div className="flex" style={{ gap: bar * 0.5 }}>
+          <div className="absolute right-0 flex" style={{ gap: bar * 0.5 }}>
             <Control label="前のチーム" size={bar} onClick={() => move(-1)} Icon={ArrowLeft} />
             <Control label="次のチーム" size={bar} onClick={() => move(1)} Icon={ArrowRight} />
             <Control label="一覧にもどる" size={bar} onClick={() => setOpen(null)} Icon={X} />
@@ -194,8 +227,10 @@ export default function Teams({ active, roster }: { active: boolean; roster: Ros
         ) : (
           teams &&
           teams.length > 0 && (
-            <p className="truncate whitespace-pre pl-[1em] leading-[1.3]">
-              {focused ? focused.members.map((p) => p.name).join('   ') : `参加チーム   ${teams.length}組 ${people}名`}
+            <p className="flex flex-wrap justify-end gap-x-[1em] whitespace-nowrap pl-[1em] leading-[1.1]">
+              {focused
+                ? focused.members.map((p) => <span key={p.name}>{p.name}</span>)
+                : `${teams.length}組 ${people}名`}
             </p>
           )
         )}

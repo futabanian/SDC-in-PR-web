@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type ComponentType } from 'react';
+import { useCallback, useEffect, useState, type ComponentType, type CSSProperties } from 'react';
 import { BackgroundWord, Logo, Tonbo } from './components/Chrome';
 import DotNav from './components/DotNav';
 import Intro from './components/Intro';
@@ -6,6 +6,7 @@ import Stage from './components/Stage';
 import { useRoster, type Roster } from './hooks/useRoster';
 import { useStageScale } from './hooks/useStageScale';
 import { useSlideNav, type Gesture } from './hooks/useSlideNav';
+import { PASSAGE_MS, prefersReducedMotion } from './lib/motion';
 import { labelOf } from './lib/teams';
 import About from './slides/About';
 import Entry from './slides/Entry';
@@ -17,9 +18,10 @@ type Slide = {
   id: string;
   label: string;
   bg?: string;
-  /** true: 共通の枠（1920×1080 の台紙・ロゴ・トンボ）を使わず、画面いっぱいに自由に描くページ */
+  /** true: 共通の枠（1920×1080 の台紙・ロゴ・トンボ）を使わず、水色の地の画面いっぱいに自由に描くページ */
   fullBleed?: boolean;
-  Body: ComponentType<{ active: boolean; roster: Roster }>;
+  /** arriving … ほかのページから移ってきたところか（直接開いたときは false） */
+  Body: ComponentType<{ active: boolean; arriving: boolean; roster: Roster }>;
 };
 
 // id に "-" は使わない（URL の #teams-xxx の "-" より前をページとして読むため）
@@ -32,6 +34,14 @@ const SLIDES: Slide[] = [
 ];
 const IDS = SLIDES.map((s) => s.id);
 const SITE_TITLE = 'SDC#2';
+
+// 紙のページと水色のページのあいだには 1 画面ぶんの間（ま）がある。長めにかけて通り抜けながら、地の色を変える
+const GAP_AT = SLIDES.findIndex((s) => s.fullBleed);
+const TRAVEL_MS = { normal: 850, enter: PASSAGE_MS, leave: 1200 };
+const travelMs = (from: number, to: number) => {
+  if (!SLIDES[from].fullBleed === !SLIDES[to].fullBleed || prefersReducedMotion()) return TRAVEL_MS.normal;
+  return SLIDES[to].fullBleed ? TRAVEL_MS.enter : TRAVEL_MS.leave;
+};
 
 export default function App() {
   // オープニング: 'playing' → ページを出す 'revealed' → 消える 'done'。動きを減らす設定なら飛ばす
@@ -53,7 +63,7 @@ export default function App() {
     },
     [open, setOpen, move],
   );
-  const { index, goTo } = useSlideNav(IDS, ready, onGesture);
+  const { index, from, goTo } = useSlideNav(IDS, travelMs, ready, onGesture);
   const scale = useStageScale();
 
   // タブのタイトルを表示中のページに合わせる（1 ページ目はサイト名だけ、チームを開いていればチーム名）
@@ -68,8 +78,13 @@ export default function App() {
       <h1 className="sr-only">SDC#2 — Server Develop Camp in Player Realms</h1>
       {/* ページは縦に並び、表示中のページが画面に来るよう列ごと動かす。
           スクロールはホイール等を useSlideNav が受けて 1 ページ単位にしている */}
-      <div className="deck" data-intro={intro !== 'done'}>
-        <div className="deck-track" style={{ transform: `translateY(${-index * 100}%)` }}>
+      <div
+        className="deck"
+        data-intro={intro !== 'done'}
+        style={{ '--travel': `${from === null ? TRAVEL_MS.normal : travelMs(from, index)}ms` } as CSSProperties}
+      >
+        <div className="deck-flood" data-on={!!fullBleed} />
+        <div className="deck-track" style={{ transform: `translateY(${-(index + (index >= GAP_AT ? 1 : 0)) * 100}%)` }}>
           {SLIDES.map(({ id, label, bg, fullBleed, Body }, i) => {
             const active = ready && i === index;
             return (
@@ -81,13 +96,14 @@ export default function App() {
                 inert={!active}
                 data-active={active}
                 className="page"
+                style={i >= GAP_AT ? { top: '100%' } : undefined}
               >
                 {fullBleed ? (
-                  <Body active={active} roster={roster} />
+                  <Body active={active} arriving={active && from !== null} roster={roster} />
                 ) : (
                   <Stage scale={scale}>
                     {bg && <BackgroundWord name={bg} />}
-                    <Body active={active} roster={roster} />
+                    <Body active={active} arriving={active && from !== null} roster={roster} />
                     <Logo />
                     <Tonbo />
                   </Stage>
@@ -104,7 +120,7 @@ export default function App() {
       >
         <DotNav items={SLIDES} index={index} onSelect={goTo} ink={fullBleed} />
       </div>
-      {intro !== 'done' && <Intro scale={scale} onReveal={onReveal} onDone={onIntroDone} />}
+      {intro !== 'done' && <Intro scale={scale} page={id} white={fullBleed} onReveal={onReveal} onDone={onIntroDone} />}
     </div>
   );
 }
