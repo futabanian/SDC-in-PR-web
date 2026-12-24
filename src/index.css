@@ -178,6 +178,12 @@ body {
   opacity: 1;
   transition: opacity 0.35s ease var(--enter);
 }
+/* 一覧の左右の余白は画面の幅と高さで決まる（Teams.tsx の margin）。点が入らない大きさでは点を隠す */
+@media (max-width: 960px), (max-height: 540px) {
+  .dots-on-lineup {
+    display: none;
+  }
+}
 /* 名前にカーソルを合わせると、ほかの名前が背景へ沈む */
 .lineup-item > * {
   transition:

@@ -113,10 +113,10 @@ export default function App() {
           })}
         </div>
       </div>
-      {/* チームの紹介を開いているあいだと、名前が画面の端まで来るスマホの一覧では、ページ送りの点を隠す */}
+      {/* チームの紹介を開いているあいだと、余白が狭くて点が顔に重なる画面の一覧では、ページ送りの点を隠す */}
       <div
         inert={!ready || !!team}
-        className={`transition-opacity ${team ? 'duration-200' : 'duration-700'} ${ready && !team ? '' : 'opacity-0'} ${fullBleed ? 'max-md:hidden' : ''}`}
+        className={`transition-opacity ${team ? 'duration-200' : 'duration-700'} ${ready && !team ? '' : 'opacity-0'} ${fullBleed ? 'dots-on-lineup' : ''}`}
       >
         <DotNav items={SLIDES} index={index} onSelect={goTo} ink={fullBleed} />
       </div>
