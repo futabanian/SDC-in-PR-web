@@ -129,6 +129,10 @@
         {
           "name": "star7ixy",
           "face": "f341637fb73748b6a599b2e617cbfd61"
+        },
+        {
+          "name": "CyclicZoo341481",
+          "face": "209e15ccf0b54a25a58052899e26f1b5"
         }
       ]
     },
@@ -279,6 +283,16 @@
         {
           "name": "kuroneko6423",
           "face": "d95cded2ecc14e72b66e34cb3918f520"
+        }
+      ]
+    },
+    {
+      "id": "team__szk",
+      "name": "valoたのしい",
+      "members": [
+        {
+          "name": "_szk",
+          "face": "6d39043c9d26458bb97c8a8cbc99b51d"
         }
       ]
     }
